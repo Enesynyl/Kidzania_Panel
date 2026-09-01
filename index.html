@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -841,13 +840,13 @@
                         <div class="w-11 h-11 rounded-xl bg-red-600 text-white shrink-0 flex items-center justify-center text-lg"><i class="fa-solid fa-file-excel"></i></div>
                         <div class="flex-1">
                             <p class="text-sm font-bold text-gray-800">Günlük personel Excel dosyasını buraya sürükleyin</p>
-                            <p id="daily-roster-status" class="mt-1 text-xs text-gray-500">veya seçmek için tıklayın. Başlıklar: Ad Soyad/Personel, Giriş, Çıkış; Bölge ve sertifikalar isteğe bağlıdır.</p>
+                            <p id="daily-roster-status" class="mt-1 text-xs text-gray-500">veya seçmek için tıklayın. Başlıklar: Ad Soyad/Personel, Giriş, Çıkış; Bölge ve yetkinlik sütunları isteğe bağlıdır.</p>
                         </div>
                         <button type="button" onclick="event.stopPropagation(); document.getElementById('daily-roster-file-input').click()" class="shrink-0 bg-white border border-red-200 text-red-700 hover:bg-red-50 text-xs font-bold py-2 px-3 rounded-lg transition"><i class="fa-solid fa-upload mr-1"></i> Excel Seç</button>
                     </div>
                     <div class="flex flex-col justify-center gap-2">
                         <button type="button" onclick="autoAssignImportedPersonnel()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2.5 px-4 rounded-lg shadow-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-wand-magic-sparkles"></i> Otomatik Dağıt</button>
-                        <p class="text-[10px] leading-4 text-gray-500 max-w-52">Eşit dağıtım yapılır; aktivite başına en fazla 3 kişi atanır ve 4. ardışık gün aynı aktivite engellenir.</p>
+                        <p class="text-[10px] leading-4 text-gray-500 max-w-52">Yetkinlik ve vardiya durumuna uygun rastgele dağıtım yapılır; aktivite başına en fazla 3 kişi atanır.</p>
                     </div>
                 </div>
                 <!-- Bölge Sekmeleri (Dağıtım) -->
@@ -1028,12 +1027,24 @@
                             <div>
                                 <label class="block text-xs font-semibold text-gray-600 mb-1">Aktivite Türü & Gereksinimler</label>
                                 <select id="act-type" class="w-full p-2 border rounded text-sm focus:ring-2 focus:ring-red-500 outline-none">
-                                    <option value="Normal">Normal Aktivite (Özel Sertifika Yok)</option>
-                                    <option value="Gıda">Gıda Aktivitesi (Hijyen Sertifikası Zorunlu)</option>
-                                    <option value="Yükseklik">Yükseklik Aktivitesi (Yükseklik Sertifikası Zorunlu)</option>
-                                    <option value="Gıda + Yükseklik">Gıda + Yükseklik (Her İki Sertifika da Zorunlu)</option>
+                                    <option value="Normal">Normal Aktivite (Özel Yetkinlik Yok)</option>
+                                    <option value="Gıda">Gıda Aktivitesi (Hijyen Yetkinliği Zorunlu)</option>
+                                    <option value="Yükseklik">Yükseklik Aktivitesi (Yükseklik Yetkinliği Zorunlu)</option>
+                                    <option value="Gıda + Yükseklik">Gıda + Yükseklik (Her İki Yetkinlik de Zorunlu)</option>
                                 </select>
                             </div>
+                            <fieldset class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                <legend class="px-1 text-xs font-semibold text-gray-700">Gerekli Yetkinlikler</legend>
+                                <p class="mb-2 text-[10px] text-gray-500">İşaretlenen yetkinliklere sahip olmayan personel bu aktiviteye atanamaz.</p>
+                                <div class="grid grid-cols-2 gap-2 text-xs text-gray-700">
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="certHygiene" data-activity-qualification class="rounded text-red-600"> Hijyen</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="certHeight" data-activity-qualification class="rounded text-red-600"> Yükseklik</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="certVehicle" data-activity-qualification class="rounded text-red-600"> Araç Kullanma</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="certMascot" data-activity-qualification class="rounded text-red-600"> Maskot</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="certKidzitter" data-activity-qualification class="rounded text-red-600"> KidZitter</label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="certActing" data-activity-qualification class="rounded text-red-600"> Oyunculuk</label>
+                                </div>
+                            </fieldset>
                             <label class="flex items-start gap-3 p-3 rounded-lg border border-amber-200 bg-amber-50 cursor-pointer">
                                 <input type="checkbox" id="act-morning-priority" class="mt-0.5 w-4 h-4 accent-amber-600">
                                 <span>
@@ -1100,7 +1111,7 @@
                             <thead>
                                 <tr class="border-b bg-gray-50 text-xs text-gray-600 uppercase">
                                     <th class="p-3">Personel</th>
-                                    <th class="p-3">Sertifikalar</th>
+                                    <th class="p-3">Yetkinlikler</th>
                                     <th class="p-3">Vardiya Durumu</th>
                                 </tr>
                             </thead>
@@ -1396,12 +1407,12 @@
                                 </select>
                             </div>
                             <div class="space-y-2 pt-1 border-t">
-                                <span class="text-xs font-semibold text-gray-500 block">Başlangıç Sertifikaları:</span>
+                                <span class="text-xs font-semibold text-gray-500 block">Başlangıç Yetkinlikleri:</span>
                                 <label class="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
-                                    <input type="checkbox" id="p-cert-hygiene" class="rounded text-red-600"> Hijyen Sertifikası
+                                    <input type="checkbox" id="p-cert-hygiene" class="rounded text-red-600"> Hijyen
                                 </label>
                                 <label class="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
-                                    <input type="checkbox" id="p-cert-height" class="rounded text-red-600"> Yükseklik Sertifikası
+                                    <input type="checkbox" id="p-cert-height" class="rounded text-red-600"> Yükseklik
                                 </label>
                             </div>
                             <button type="submit" class="w-full bg-red-600 text-white font-bold py-2 rounded mt-2">Personeli Ekle</button>
@@ -1442,12 +1453,16 @@
                                     <option value="Full">Full</option>
                                     <option value="Seçilmedi">Seçilmedi</option>
                                 </select>
-                                <select id="personnel-certificate-filter" onchange="renderPersonnelTable()" class="w-full px-2 py-2 text-xs border border-gray-200 rounded-lg bg-white outline-none focus:ring-2 focus:ring-red-300">
-                                    <option value="">Tüm Sertifikalar</option>
-                                    <option value="hygiene">Hijyen Sertifikası</option>
-                                    <option value="height">Yükseklik Sertifikası</option>
-                                    <option value="both">İki Sertifika</option>
-                                    <option value="none">Sertifika Yok</option>
+                                <select id="personnel-qualification-filter" onchange="renderPersonnelTable()" class="w-full px-2 py-2 text-xs border border-gray-200 rounded-lg bg-white outline-none focus:ring-2 focus:ring-red-300">
+                                    <option value="">Tüm Yetkinlikler</option>
+                                    <option value="hygiene">Hijyen</option>
+                                    <option value="height">Yükseklik</option>
+                                    <option value="vehicle">Araç Kullanma</option>
+                                    <option value="mascot">Maskot</option>
+                                    <option value="kidzitter">KidZitter</option>
+                                    <option value="acting">Oyunculuk</option>
+                                    <option value="any">En Az Bir Yetkinlik</option>
+                                    <option value="none">Yetkinlik Yok</option>
                                 </select>
                                 <select id="personnel-leave-filter" onchange="renderPersonnelTable()" class="w-full px-2 py-2 text-xs border border-gray-200 rounded-lg bg-white outline-none focus:ring-2 focus:ring-red-300">
                                     <option value="">Tüm İzin Durumları</option>
@@ -1471,8 +1486,7 @@
                                         <th class="p-3">Personel</th>
                                         <th class="p-3">Çalışma Tipi</th>
                                         <th class="p-3">Bölge</th>
-                                        <th class="p-3">Hijyen</th>
-                                        <th class="p-3">Yükseklik</th>
+                                        <th class="p-3">Sahip Olduğu Yetkinlikler</th>
                                         <th class="p-3 text-right">İşlem</th>
                                     </tr>
                                 </thead>
@@ -1742,6 +1756,108 @@
         let currentDistRegion = 'Tümü';
         let currentSchedRegion = 'Tümü';
         let targetKadro = 122; // Kadro hedef global değişken
+
+        // Günlük Excel kadrosundan bağımsız, kalıcı personel yetkinlikleri.
+        // Bu kayıtlar Firebase'de tutulur ve kişi sonraki gün tekrar Excel'e
+        // yüklendiğinde otomatik olarak o kişiye geri uygulanır.
+        const PERSONNEL_QUALIFICATIONS = Object.freeze([
+            { key: 'certHygiene', label: 'Hijyen', icon: 'fa-hand-sparkles', activeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+            { key: 'certHeight', label: 'Yükseklik', icon: 'fa-arrow-up-right-dots', activeClass: 'bg-sky-100 text-sky-800 border-sky-200' },
+            { key: 'certVehicle', label: 'Araç Kullanma', icon: 'fa-car-side', activeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
+            { key: 'certMascot', label: 'Maskot', icon: 'fa-masks-theater', activeClass: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200' },
+            { key: 'certKidzitter', label: 'KidZitter', icon: 'fa-child-reaching', activeClass: 'bg-violet-100 text-violet-800 border-violet-200' },
+            { key: 'certActing', label: 'Oyunculuk', icon: 'fa-clapperboard', activeClass: 'bg-rose-100 text-rose-800 border-rose-200' }
+        ]);
+
+        function getQualificationDefinition(key) {
+            return PERSONNEL_QUALIFICATIONS.find(item => item.key === key);
+        }
+
+        function getPersonnelQualificationDocumentId(person) {
+            const employeeNumber = String(person?.staffNo || person?.sNo || person?.sno || person?.personnelNo || '').trim();
+            const identity = employeeNumber || String(person?.name || person?.id || '').trim();
+            return `qualification-${rosterHeaderKey(identity) || 'unknown'}`;
+        }
+
+        function getActivityRequiredQualifications(activity) {
+            const requirements = new Set(
+                (Array.isArray(activity?.requiredQualifications) ? activity.requiredQualifications : [])
+                    .filter(key => Boolean(getQualificationDefinition(key)))
+            );
+            const typeValue = rosterHeaderKey(activity?.type || '');
+            if (typeValue.includes('hygiene') || typeValue.includes('gida') || typeValue.includes('hijyen') || typeValue.includes('both')) requirements.add('certHygiene');
+            if (typeValue.includes('height') || typeValue.includes('yukseklik') || typeValue.includes('both')) requirements.add('certHeight');
+            return [...requirements];
+        }
+
+        function getMissingActivityQualifications(person, activity) {
+            return getActivityRequiredQualifications(activity).filter(key => !person?.[key]);
+        }
+
+        function getQualificationLabels(keys) {
+            return keys.map(key => getQualificationDefinition(key)?.label || key);
+        }
+
+        function formatActivityQualificationRequirements(activity) {
+            const labels = getQualificationLabels(getActivityRequiredQualifications(activity));
+            return labels.length ? labels.join(' · ') : 'Özel yetkinlik yok';
+        }
+
+        function renderPersonnelQualificationBadges(person, emptyLabel = 'Yetkinlik bilgisi yok') {
+            const badges = PERSONNEL_QUALIFICATIONS
+                .filter(definition => Boolean(person?.[definition.key]))
+                .map(definition => `<span class="inline-flex items-center gap-1 border px-2 py-1 rounded-full text-[10px] font-bold ${definition.activeClass}"><i class="fa-solid ${definition.icon}"></i>${definition.label}</span>`);
+            return badges.join('') || (emptyLabel ? `<span class="text-[10px] text-gray-400">${emptyLabel}</span>` : '');
+        }
+
+        function canEditPersonnelQualifications(person) {
+            if (currentUser?.role === 'Admin') return true;
+            return currentUser?.role === 'Manager'
+                && (!currentUser.assignedRegions?.length || currentUser.assignedRegions.includes(person?.region));
+        }
+
+        function renderPersonnelQualificationControls(person) {
+            const canEdit = canEditPersonnelQualifications(person);
+            const personId = escapePersonnelHistoryHtml(String(person?.id || ''));
+            return `<div class="flex min-w-[350px] flex-wrap gap-1.5">${PERSONNEL_QUALIFICATIONS.map(definition => {
+                const active = Boolean(person?.[definition.key]);
+                const commonClass = `inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-bold transition ${active ? definition.activeClass : 'bg-gray-50 text-gray-400 border-gray-200'}`;
+                if (!canEdit) return `<span class="${commonClass}" title="${definition.label}"><i class="fa-solid ${definition.icon}"></i>${definition.label}</span>`;
+                return `<button type="button" data-personnel-id="${personId}" data-qualification="${definition.key}" onclick="togglePersonnelQualification(this.dataset.personnelId, this.dataset.qualification)" aria-pressed="${active}" class="${commonClass} hover:brightness-95" title="${definition.label} yetkinliğini ${active ? 'kaldır' : 'ekle'}"><i class="fa-solid ${definition.icon}"></i>${definition.label}</button>`;
+            }).join('')}</div>`;
+        }
+
+        async function applyStoredPersonnelQualifications(roster) {
+            if (!Array.isArray(roster) || !window.colDocs || !window.db) return roster;
+            await Promise.all(roster.map(async person => {
+                try {
+                    const record = await window.colDocs.getDoc(window.colDocs.doc(window.db, 'personnelQualifications', getPersonnelQualificationDocumentId(person)));
+                    if (!record.exists()) return;
+                    const data = record.data() || {};
+                    const savedQualifications = data.qualifications || data;
+                    PERSONNEL_QUALIFICATIONS.forEach(definition => {
+                        if (savedQualifications[definition.key] !== undefined) person[definition.key] = Boolean(savedQualifications[definition.key]);
+                    });
+                } catch (error) {
+                    console.warn(`${person?.name || 'Personel'} için yetkinlik kaydı okunamadı:`, error);
+                }
+            }));
+            return roster;
+        }
+
+        async function persistPersonnelQualifications(person) {
+            const qualifications = Object.fromEntries(PERSONNEL_QUALIFICATIONS.map(definition => [definition.key, Boolean(person?.[definition.key])]));
+            const documentId = getPersonnelQualificationDocumentId(person);
+            await window.colDocs.setDoc(window.colDocs.doc(window.db, 'personnelQualifications', documentId), {
+                id: documentId,
+                name: person?.name || '',
+                staffNo: String(person?.staffNo || ''),
+                region: person?.region || 'Tümü',
+                qualifications,
+                ...qualifications,
+                updatedAt: new Date().toLocaleString('tr-TR')
+            });
+        }
         
         // YENİ: Mola Takvimi Global Verisi
         let molaSchedules = {}; // { personelId: [ {start: '10:00', end: '10:30', duration: 30}, ... ] }
@@ -2764,10 +2880,7 @@
                         <p class="font-bold text-xs">${p.name}</p>
                         <p class="text-[10px] text-gray-500">${p.title} (${p.shift}) | ${p.region || ''}</p>
                     </div>
-                    <div class="flex gap-1">
-                        ${p.certHygiene ? '<span class="text-[9px] bg-green-100 text-green-700 px-1 rounded">Hijyen</span>' : ''}
-                        ${p.certHeight ? '<span class="text-[9px] bg-blue-100 text-blue-700 px-1 rounded">Yükseklik</span>' : ''}
-                    </div>
+                    <div class="flex flex-wrap justify-end gap-1">${renderPersonnelQualificationBadges(p, '')}</div>
                 </div>
             `).join('');
 
@@ -2779,10 +2892,9 @@
                             <p class="font-bold text-xs">${p.name}</p>
                             <p class="text-[10px] text-gray-500">${p.title} (${p.shift}) | ${p.region || ''}</p>
                         </div>
-                        <div class="flex gap-1 items-center">
+                        <div class="flex flex-wrap gap-1 items-center justify-end">
                             <i class="fa-solid fa-check text-green-500 text-xs"></i>
-                            ${p.certHygiene ? '<span class="text-[9px] bg-green-100 text-green-700 px-1 rounded">Hijyen</span>' : ''}
-                            ${p.certHeight ? '<span class="text-[9px] bg-blue-100 text-blue-700 px-1 rounded">Yükseklik</span>' : ''}
+                            ${renderPersonnelQualificationBadges(p, '')}
                         </div>
                     </div>
                 `).join('') : '<div class="text-xs text-gray-400 italic text-center py-4">Henüz atanan personel yok.</div>';
@@ -2808,22 +2920,13 @@
             const grid = document.getElementById('activities-assignment-grid');
             grid.innerHTML = activities.map(a => {
                 const assignedList = assignments[a.id] || [];
-                const typeVal = (a.type || '').toLowerCase();
                 
                 const optionsHtml = filteredActive.map(p => {
-                    let isEligible = true;
-                    let reason = "";
-
-                    const needsHygiene = typeVal.includes('hygiene') || typeVal.includes('gıda') || typeVal.includes('hijyen') || typeVal.includes('both') || typeVal.includes('+');
-                    const needsHeight = typeVal.includes('height') || typeVal.includes('yükseklik') || typeVal.includes('both') || typeVal.includes('+');
-
-                    if (needsHygiene && !p.certHygiene) { isEligible = false; reason = "Hijyen Yetersiz"; }
-                    if (needsHeight && !p.certHeight) { isEligible = false; reason = "Yükseklik Yetersiz"; }
-
-                    if (isEligible) {
+                    const missingQualifications = getMissingActivityQualifications(p, a);
+                    if (!missingQualifications.length) {
                         return `<option value="${p.name}">${p.name}</option>`;
                     } else {
-                        return `<option value="${p.name}" disabled class="text-gray-400 bg-gray-100">${p.name} (${reason})</option>`;
+                        return `<option value="${p.name}" disabled class="text-gray-400 bg-gray-100">${p.name} (${getQualificationLabels(missingQualifications).join(', ')} yok)</option>`;
                     }
                 }).join('');
 
@@ -2834,7 +2937,7 @@
                                 <span class="font-bold text-xs">${a.name}</span>
                                 <div class="flex items-center gap-1">
                                     ${a.morningPriority ? '<span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded"><i class="fa-solid fa-sun mr-0.5"></i>Sabahçı</span>' : ''}
-                                    <span class="text-[10px] bg-gray-200 px-1.5 py-0.5 rounded">${(a.type === 'Standard' ? 'Normal' : (a.type === 'Hygiene' ? 'Gıda' : (a.type === 'Height' ? 'Yükseklik' : (a.type === 'Both' ? 'Gıda + Yükseklik' : a.type))))}</span>
+                                    <span class="text-[10px] bg-gray-200 px-1.5 py-0.5 rounded">${formatActivityQualificationRequirements(a)}</span>
                                 </div>
                             </div>
                             <div class="mb-2">
@@ -3316,14 +3419,14 @@
 
             const needsHygiene = typeVal.includes('hygiene') || typeVal.includes('gıda') || typeVal.includes('hijyen') || typeVal.includes('both') || typeVal.includes('+');
             if (needsHygiene && (!personnel || !personnel.certHygiene)) {
-                showAlert(`HATA: ${pName} personelinin hijyen sertifikası yok! Gıda/Hijyen aktivitesine atanamaz.`);
+                showAlert(`HATA: ${pName} personelinin hijyen yetkinliği yok! Gıda/Hijyen aktivitesine atanamaz.`);
                 selectElement.value = "";
                 return;
             }
 
             const needsHeight = typeVal.includes('height') || typeVal.includes('yükseklik') || typeVal.includes('both') || typeVal.includes('+');
             if (needsHeight && (!personnel || !personnel.certHeight)) {
-                showAlert(`HATA: ${pName} personelinin yükseklik sertifikası yok!`);
+                showAlert(`HATA: ${pName} personelinin yükseklik yetkinliği yok!`);
                 selectElement.value = "";
                 return;
             }
@@ -3492,11 +3595,7 @@
                         <div class="text-[10px] text-gray-500">${p.title} | ${p.type || ''} | ${p.region || ''}</div>
                     </td>
                     <td class="p-3">
-                        <div class="flex gap-1">
-                            ${p.certHygiene ? '<span class="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded">Hijyen</span>' : ''}
-                            ${p.certHeight ? '<span class="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">Yükseklik</span>' : ''}
-                            ${!p.certHygiene && !p.certHeight ? '<span class="text-[9px] text-gray-400">Sertifika Yok</span>' : ''}
-                        </div>
+                        <div class="flex flex-wrap gap-1">${renderPersonnelQualificationBadges(p, 'Yetkinlik bilgisi yok')}</div>
                     </td>
                     <td class="p-3">
                         ${renderShiftStatusButtons(p.id, currentShift)}
@@ -3630,17 +3729,10 @@
             const tbody = document.getElementById('activities-table-body');
             const isAdmin = currentUser && currentUser.role === 'Admin';
             
-            const typeMap = {
-                'Standard': 'Normal',
-                'Hygiene': 'Gıda',
-                'Height': 'Yükseklik',
-                'Both': 'Gıda + Yükseklik'
-            };
-
             tbody.innerHTML = activities.map(a => `
                 <tr class="border-b">
                     <td class="p-3 font-medium">${a.name}</td>
-                    <td class="p-3"><span class="px-2 py-1 bg-gray-200 rounded text-xs">${typeMap[a.type] || a.type}</span></td>
+                    <td class="p-3"><span class="px-2 py-1 bg-gray-200 rounded text-xs">${formatActivityQualificationRequirements(a)}</span></td>
                     <td class="p-3">
                         ${a.morningPriority
                             ? '<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-100 text-amber-800 text-xs font-bold"><i class="fa-solid fa-sun"></i> Sabahçı zorunlu</span>'
@@ -3658,7 +3750,10 @@
             const name = document.getElementById('act-name').value;
             const type = document.getElementById('act-type').value;
             const morningPriority = Boolean(document.getElementById('act-morning-priority')?.checked);
-            const newAct = { id: Date.now(), name, type, morningPriority };
+            const requiredQualifications = [...document.querySelectorAll('[data-activity-qualification]:checked')]
+                .map(input => input.value)
+                .filter(key => Boolean(getQualificationDefinition(key)));
+            const newAct = { id: Date.now(), name, type, morningPriority, requiredQualifications };
             
             activities.push(newAct);
             await window.colDocs.setDoc(window.colDocs.doc(window.db, "activities", String(newAct.id)), newAct);
@@ -3730,13 +3825,13 @@
                 region: document.getElementById('personnel-region-filter')?.value || '',
                 title: document.getElementById('personnel-title-filter')?.value || '',
                 shift: document.getElementById('personnel-shift-filter')?.value || '',
-                certificate: document.getElementById('personnel-certificate-filter')?.value || '',
+                qualification: document.getElementById('personnel-qualification-filter')?.value || '',
                 leave: document.getElementById('personnel-leave-filter')?.value || ''
             };
         }
 
         function clearPersonnelFilters() {
-            ['personnel-search-filter', 'personnel-region-filter', 'personnel-title-filter', 'personnel-shift-filter', 'personnel-certificate-filter', 'personnel-leave-filter']
+            ['personnel-search-filter', 'personnel-region-filter', 'personnel-title-filter', 'personnel-shift-filter', 'personnel-qualification-filter', 'personnel-leave-filter']
                 .forEach(id => {
                     const element = document.getElementById(id);
                     if (element) element.value = '';
@@ -3753,10 +3848,14 @@
             if (filters.region && person.region !== filters.region) return false;
             if (filters.title && person.title !== filters.title) return false;
             if (filters.shift && shift !== filters.shift) return false;
-            if (filters.certificate === 'hygiene' && !person.certHygiene) return false;
-            if (filters.certificate === 'height' && !person.certHeight) return false;
-            if (filters.certificate === 'both' && !(person.certHygiene && person.certHeight)) return false;
-            if (filters.certificate === 'none' && (person.certHygiene || person.certHeight)) return false;
+            if (filters.qualification === 'hygiene' && !person.certHygiene) return false;
+            if (filters.qualification === 'height' && !person.certHeight) return false;
+            if (filters.qualification === 'vehicle' && !person.certVehicle) return false;
+            if (filters.qualification === 'mascot' && !person.certMascot) return false;
+            if (filters.qualification === 'kidzitter' && !person.certKidzitter) return false;
+            if (filters.qualification === 'acting' && !person.certActing) return false;
+            if (filters.qualification === 'any' && !PERSONNEL_QUALIFICATIONS.some(definition => person[definition.key])) return false;
+            if (filters.qualification === 'none' && PERSONNEL_QUALIFICATIONS.some(definition => person[definition.key])) return false;
             if (filters.leave === 'active' && !activeShift) return false;
             if (filters.leave && filters.leave !== 'active' && shift !== filters.leave) return false;
             return true;
@@ -3808,17 +3907,8 @@
                             <option value="4. Bölge" ${p.region === '4. Bölge' ? 'selected' : ''}>4. Bölge</option>
                         </select>`}
                     </td>
-                    <td class="p-3 text-center">
-                        ${p.importedFromExcel ? (p.certHygiene ? '<span class="text-[10px] font-bold text-green-700">Var</span>' : '<span class="text-[10px] text-gray-400">-</span>') : `<label class="relative inline-flex items-center cursor-pointer" title="Hijyen">
-                            <input type="checkbox" class="sr-only peer" ${p.certHygiene ? 'checked' : ''} onchange="toggleCert(${p.id}, 'certHygiene')">
-                            <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
-                        </label>`}
-                    </td>
-                    <td class="p-3 text-center">
-                        ${p.importedFromExcel ? (p.certHeight ? '<span class="text-[10px] font-bold text-blue-700">Var</span>' : '<span class="text-[10px] text-gray-400">-</span>') : `<label class="relative inline-flex items-center cursor-pointer" title="Yükseklik">
-                            <input type="checkbox" class="sr-only peer" ${p.certHeight ? 'checked' : ''} onchange="toggleCert(${p.id}, 'certHeight')">
-                            <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
-                        </label>`}
+                    <td class="p-3">
+                        ${renderPersonnelQualificationControls(p)}
                     </td>
                     <td class="p-3 text-right">
                         <div class="flex items-center justify-end gap-2">
@@ -3827,7 +3917,7 @@
                         </div>
                     </td>
                 </tr>
-            `).join('') : '<tr><td colspan="6" class="p-8 text-center text-sm italic text-gray-400">Seçtiğiniz filtrelere uygun personel bulunamadı.</td></tr>';
+            `).join('') : '<tr><td colspan="5" class="p-8 text-center text-sm italic text-gray-400">Seçtiğiniz filtrelere uygun personel bulunamadı.</td></tr>';
         }
 
         function formatPersonnelHistoryDate(date) {
@@ -3960,10 +4050,7 @@
                 const activeShiftCount = shiftHistory.filter(item => ['Sabahçı', 'Akşamcı', 'Full'].includes(item.shift)).length;
                 const leaveHistory = shiftHistory.filter(item => !['Sabahçı', 'Akşamcı', 'Full', 'Seçilmedi'].includes(item.shift));
                 const totalBreakMinutes = molaHistory.reduce((sum, item) => sum + item.minutes, 0);
-                const certificateBadges = [
-                    person.certHygiene ? '<span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-[11px] font-bold"><i class="fa-solid fa-shield-heart mr-1"></i> Hijyen</span>' : '',
-                    person.certHeight ? '<span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-[11px] font-bold"><i class="fa-solid fa-arrow-up-right-dots mr-1"></i> Yükseklik</span>' : ''
-                ].filter(Boolean).join('') || '<span class="bg-gray-100 text-gray-500 px-2 py-1 rounded-full text-[11px] font-bold">Sertifika kaydı yok</span>';
+                const qualificationBadges = renderPersonnelQualificationBadges(person, 'Yetkinlik bilgisi yok');
 
                 const emptyState = message => `<div class="py-7 text-center text-xs italic text-gray-400">${message}</div>`;
                 content.innerHTML = `
@@ -3972,7 +4059,7 @@
                             <h4 class="text-xl font-bold text-gray-800">${escapePersonnelHistoryHtml(person.name)}</h4>
                             <p class="text-sm text-gray-500 mt-1">${escapePersonnelHistoryHtml(person.title || 'Ünvan belirtilmedi')} · ${escapePersonnelHistoryHtml(person.type || 'Çalışma tipi belirtilmedi')} · ${escapePersonnelHistoryHtml(person.region || 'Bölge belirtilmedi')}</p>
                         </div>
-                        <div class="flex flex-wrap gap-2">${certificateBadges}</div>
+                        <div class="flex flex-wrap gap-2">${qualificationBadges}</div>
                     </div>
 
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 my-5">
@@ -4030,35 +4117,61 @@
             }
         }
 
-        async function toggleCert(id, certType) {
-            const p = personeller.find(x => x.id === id);
-            if(p) {
-                p[certType] = !p[certType];
-                await window.colDocs.setDoc(window.colDocs.doc(window.db, "personnel", String(id)), p);
-                
-                if (!p[certType]) {
-                    Object.keys(assignments).forEach(async actId => {
-                        const act = activities.find(a => String(a.id) === String(actId));
-                        if (act) {
-                            const typeVal = (act.type || '').toLowerCase();
-                            const needsHygiene = typeVal.includes('hygiene') || typeVal.includes('gıda') || typeVal.includes('hijyen') || typeVal.includes('both') || typeVal.includes('+');
-                            const needsHeight = typeVal.includes('height') || typeVal.includes('yükseklik') || typeVal.includes('both') || typeVal.includes('+');
-
-                            if ((certType === 'certHygiene' && needsHygiene) || (certType === 'certHeight' && needsHeight)) {
-                                if (assignments[actId].includes(p.name)) {
-                                    assignments[actId] = assignments[actId].filter(n => n !== p.name);
-                                    const pIds = assignments[actId].map(name => {
-                                        const found = personeller.find(x => x.name === name);
-                                        return found ? found.id : name;
-                                    });
-                                    const date = document.getElementById('dashboard-date-filter')?.value || new Date().toISOString().split('T')[0]; await window.colDocs.setDoc(window.colDocs.doc(window.db, `dailyAssignments/${date}/activities`, String(actId)), { list: pIds });
-                                }
-                            }
-                        }
-                    });
-                }
-                renderDashboard();
+        async function togglePersonnelQualification(id, qualificationKey) {
+            const person = personeller.find(item => String(item.id) === String(id));
+            const definition = getQualificationDefinition(qualificationKey);
+            if (!person || !definition) return;
+            if (!canEditPersonnelQualifications(person)) {
+                showAlert('Bu personelin yetkinlik bilgisini değiştirme yetkiniz yok.');
+                return;
             }
+
+            person[qualificationKey] = !person[qualificationKey];
+            try {
+                await persistPersonnelQualifications(person);
+
+                // Günlük Excel'e ait satırda da hemen güncellenir. Böylece sayfa
+                // yenilense dahi o gün için seçilen yetkinlik ekranda kalır.
+                if (person.importedFromExcel) {
+                    const date = importedRosterDate || getSelectedRosterDate();
+                    await window.colDocs.setDoc(
+                        window.colDocs.doc(window.db, `dailyPersonnel/${date}/staff`, String(person.id)),
+                        { ...person, date }
+                    );
+                } else {
+                    await window.colDocs.setDoc(window.colDocs.doc(window.db, 'personnel', String(person.id)), person);
+                }
+
+                // Bir yetkinlik kaldırılırsa, bu yetkinliği zorunlu tutan mevcut
+                // aktivite ataması güvenli biçimde kaldırılır ve Firebase'e yazılır.
+                let removedFromAssignment = false;
+                Object.keys(assignments).forEach(activityId => {
+                    const activity = activities.find(item => String(item.id) === String(activityId));
+                    if (!activity || !Array.isArray(assignments[activityId])) return;
+                    const missing = getMissingActivityQualifications(person, activity);
+                    if (missing.length && assignments[activityId].includes(person.name)) {
+                        assignments[activityId] = assignments[activityId].filter(name => name !== person.name);
+                        removedFromAssignment = true;
+                    }
+                });
+                if (removedFromAssignment) {
+                    await persistActivityAssignments(importedRosterDate || getSelectedRosterDate(), assignments, 'qualification-update');
+                }
+
+                renderPersonnelTable();
+                renderScheduleTable();
+                renderDashboard();
+                showAlert(`${person.name}: ${definition.label} yetkinliği ${person[qualificationKey] ? 'eklendi' : 'kaldırıldı'}.`);
+            } catch (error) {
+                person[qualificationKey] = !person[qualificationKey];
+                console.error('Yetkinlik kaydı güncellenemedi:', error);
+                showAlert('Yetkinlik kaydı Firebase’e yazılamadı. Bağlantınızı ve yetkilerinizi kontrol edin.');
+                renderPersonnelTable();
+            }
+        }
+
+        async function toggleCert(id, certType) {
+            return togglePersonnelQualification(id, certType);
         }
 
         async function handleAddPersonnel(e) {
@@ -4071,10 +4184,15 @@
                 type: document.getElementById('p-type').value,
                 shift: 'Sabahçı',
                 certHygiene: document.getElementById('p-cert-hygiene').checked,
-                certHeight: document.getElementById('p-cert-height').checked
+                certHeight: document.getElementById('p-cert-height').checked,
+                certVehicle: false,
+                certMascot: false,
+                certKidzitter: false,
+                certActing: false
             };
             personeller.push(newP);
             await window.colDocs.setDoc(window.colDocs.doc(window.db, "personnel", String(newP.id)), newP);
+            await persistPersonnelQualifications(newP);
             
             renderPersonnelTable();
             renderScheduleTable();
@@ -6197,6 +6315,7 @@
                     const regionColumn = findRosterColumn(headers, ['bolge', 'region']);
                     const titleColumn = findRosterColumn(headers, ['unvan', 'gorev', 'pozisyon', 'rol', 'title']);
                     const typeColumn = findRosterColumn(headers, ['calismatipi', 'tip', 'personeltipi']);
+                    const staffNoColumn = findRosterColumn(headers, ['sno', 'sicilno', 'personelno', 'calisanno', 'employeeid']);
                     const hygieneColumn = findRosterColumn(headers, ['hijyen', 'hygiene']);
                     const heightColumn = findRosterColumn(headers, ['yukseklik', 'height']);
 
@@ -6238,11 +6357,16 @@
                         list.push({
                             id: createRosterPersonId(name, usedIds),
                             name,
+                            staffNo: staffNoColumn ? String(row[staffNoColumn] ?? '').trim() : '',
                             title: String(row[titleColumn] ?? 'KidZania Personeli').trim() || 'KidZania Personeli',
                             type: String(row[typeColumn] ?? 'Günlük Excel Kadrosu').trim() || 'Günlük Excel Kadrosu',
                             region: normalizeRosterRegion(row[regionColumn]),
                             certHygiene: hygieneColumn ? rosterBoolean(row[hygieneColumn]) : false,
                             certHeight: heightColumn ? rosterBoolean(row[heightColumn]) : false,
+                            certVehicle: false,
+                            certMascot: false,
+                            certKidzitter: false,
+                            certActing: false,
                             arrivalMinute: hasValidWorkingHours ? arrivalMinute : null,
                             departureMinute: hasValidWorkingHours ? departureMinute : null,
                             arrivalTime: hasValidWorkingHours ? minutesToRosterTime(arrivalMinute) : '',
@@ -6254,6 +6378,9 @@
                     }, []);
                     if (!roster.length) throw new Error('Geçerli personel satırı bulunamadı. Çalışanlar için giriş/çıkış saati, vardiyası olmayanlar için durum bilgisi girin.');
 
+                    // Günlük dosyada yetkinlik sütunları bulunmasa dahi, daha önce
+                    // panelden işaretlenen kalıcı yetkinlikler kişiyle eşleştirilir.
+                    await applyStoredPersonnelQualifications(roster);
                     applyExcelShiftRules(roster);
                     await persistDailyRoster(date, roster, file.name);
                     await removeDailyAssignmentDocuments(date);
@@ -6306,6 +6433,7 @@
                         return person;
                     })
                     .sort((first, second) => String(first.name || '').localeCompare(String(second.name || ''), 'tr'));
+                await applyStoredPersonnelQualifications(personeller);
                 const shiftDocument = await window.colDocs.getDoc(window.colDocs.doc(window.db, 'dailyShifts', date));
                 dailyShifts = shiftDocument.exists() ? (shiftDocument.data().shifts || {}) : {};
                 personeller.forEach(person => { person.shift = dailyShifts[person.id] || person.shift || 'Seçilmedi'; });
@@ -6327,28 +6455,13 @@
                 });
             }
 
-            function dateBefore(date, days) {
-                const [year, month, day] = date.split('-').map(Number);
-                const value = new Date(year, month - 1, day);
-                value.setDate(value.getDate() - days);
-                return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
-            }
-
-            async function getRecentActivityAssignments(date) {
-                const recent = {};
-                await Promise.all([1, 2, 3].map(async offset => {
-                    const previousDate = dateBefore(date, offset);
-                    const snapshot = await window.colDocs.getDocs(window.colDocs.collection(window.db, `dailyAssignments/${previousDate}/activities`));
-                    recent[previousDate] = {};
-                    snapshot.forEach(document => {
-                        recent[previousDate][document.id] = new Set((document.data()?.list || []).map(item => String(item)));
-                    });
-                }));
-                return recent;
-            }
-
-            function producesFourthConsecutiveActivityDay(personId, activityId, date, recentAssignments) {
-                return [1, 2, 3].every(offset => recentAssignments[dateBefore(date, offset)]?.[activityId]?.has(String(personId)));
+            function shuffledCopy(items) {
+                const shuffled = [...items];
+                for (let index = shuffled.length - 1; index > 0; index -= 1) {
+                    const swapIndex = Math.floor(Math.random() * (index + 1));
+                    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+                }
+                return shuffled;
             }
 
             async function persistActivityAssignments(date, assignmentMap, source = 'manual') {
@@ -6414,13 +6527,13 @@
                     showAlert(`${activePersonnel.length} personel için en az ${Math.ceil(activePersonnel.length / 3)} aktivite gerekir. Aktivite başına en fazla 3 kişi kuralı korunuyor.`);
                     return;
                 }
-                if (!confirm(`${activePersonnel.length} personel aktivitelere dengeli olarak dağıtılsın mı? Mevcut dağıtım bu tarih için yenilenecek.`)) return;
+                if (!confirm(`${activePersonnel.length} personel; yetkinlik ve vardiya durumlarına göre rastgele dağıtılsın mı? Mevcut dağıtım bu tarih için yenilenecek.`)) return;
 
                 try {
-                    const recentAssignments = await getRecentActivityAssignments(date);
                     const priorityActivities = activities.filter(activity => activity.morningPriority === true);
                     const balancedBaseCount = Math.floor(activePersonnel.length / activities.length);
-                    const desiredCounts = activities.map((activity, index) => ({
+                    const randomizedActivities = shuffledCopy(activities);
+                    const desiredCounts = randomizedActivities.map((activity, index) => ({
                         activity,
                         target: Math.max(
                             balancedBaseCount + (index < activePersonnel.length % activities.length ? 1 : 0),
@@ -6429,20 +6542,18 @@
                         assigned: []
                     }));
                     const unassigned = [];
-                    const orderedPersonnel = [...activePersonnel].sort((first, second) => String(first.name).localeCompare(String(second.name), 'tr'));
-                    const orderedMorningPersonnel = orderedPersonnel.filter(person => person.shift === 'Sabahçı');
+                    const randomizedPersonnel = shuffledCopy(activePersonnel);
+                    const randomizedMorningPersonnel = shuffledCopy(activePersonnel.filter(person => person.shift === 'Sabahçı'));
                     const priorityAssignedPersonIds = new Set();
                     const unsatisfiedPriorityActivities = [];
 
-                    // Önce kritik aktivitelere birer sabahçı yerleştirilir.
-                    // Üç gün üst üste aynı aktivite kuralı burada da korunur.
-                    desiredCounts
-                        .filter(slot => slot.activity.morningPriority === true)
-                        .sort((first, second) => String(first.activity.name).localeCompare(String(second.activity.name), 'tr'))
+                    // Öncelikli aktivitelerde, gerekli yetkinliklere sahip birer
+                    // sabahçı rastgele seçilir. Geçmiş gün kısıtlaması uygulanmaz.
+                    shuffledCopy(desiredCounts.filter(slot => slot.activity.morningPriority === true))
                         .forEach(slot => {
-                            const morningPerson = orderedMorningPersonnel.find(person =>
+                            const morningPerson = randomizedMorningPersonnel.find(person =>
                                 !priorityAssignedPersonIds.has(String(person.id)) &&
-                                !producesFourthConsecutiveActivityDay(person.id, slot.activity.id, date, recentAssignments)
+                                getMissingActivityQualifications(person, slot.activity).length === 0
                             );
                             if (!morningPerson) {
                                 unsatisfiedPriorityActivities.push(slot.activity.name);
@@ -6452,12 +6563,27 @@
                             priorityAssignedPersonIds.add(String(morningPerson.id));
                         });
 
-                    orderedPersonnel
+                    randomizedPersonnel
                         .filter(person => !priorityAssignedPersonIds.has(String(person.id)))
                         .forEach(person => {
-                        const candidates = desiredCounts
-                            .filter(slot => slot.assigned.length < slot.target && !producesFourthConsecutiveActivityDay(person.id, slot.activity.id, date, recentAssignments))
-                            .sort((first, second) => first.assigned.length - second.assigned.length || String(first.activity.name).localeCompare(String(second.activity.name), 'tr'));
+                        // Önce hedef sayısı dolmamış ve aynı vardiyadan personeli
+                        // bulunmayan aktiviteler tercih edilir. Eşit seçenekler
+                        // her çalıştırmada yeniden rastgele sıralanır.
+                        const candidates = shuffledCopy(desiredCounts)
+                            .filter(slot =>
+                                slot.assigned.length < 3
+                                && getMissingActivityQualifications(person, slot.activity).length === 0
+                            )
+                            .sort((first, second) => {
+                                const firstOverTarget = first.assigned.length < first.target ? 0 : 1;
+                                const secondOverTarget = second.assigned.length < second.target ? 0 : 1;
+                                if (firstOverTarget !== secondOverTarget) return firstOverTarget - secondOverTarget;
+
+                                const firstHasSameShift = first.assigned.some(name => personeller.find(item => item.name === name)?.shift === person.shift) ? 1 : 0;
+                                const secondHasSameShift = second.assigned.some(name => personeller.find(item => item.name === name)?.shift === person.shift) ? 1 : 0;
+                                if (firstHasSameShift !== secondHasSameShift) return firstHasSameShift - secondHasSameShift;
+                                return first.assigned.length - second.assigned.length;
+                            });
                         if (!candidates.length) {
                             unassigned.push(person.name);
                             return;
@@ -6466,7 +6592,7 @@
                     });
 
                     if (unassigned.length) {
-                        showAlert(`${unassigned.join(', ')} için 3 gün üst üste aynı aktivite kuralını bozmayan uygun aktivite bulunamadı.`);
+                        showAlert(`${unassigned.join(', ')} için gerekli yetkinliklere ve aktivite kapasitesine uygun yer bulunamadı.`);
                         return;
                     }
 
@@ -6479,7 +6605,7 @@
                             ? ` ${unsatisfiedPriorityActivities.join(', ')} için uygun sabahçı bulunamadı.`
                             : ` ${priorityActivities.length} öncelikli aktiviteye sabahçı atandı.`)
                         : '';
-                    showAlert(`${activePersonnel.length} personel dengeli biçimde otomatik dağıtıldı.${priorityInfo} Kayıtlar personel geçmişine işlendi.`);
+                    showAlert(`${activePersonnel.length} personel yetkinlik ve vardiya durumlarına göre rastgele dağıtıldı.${priorityInfo} Kayıtlar personel geçmişine işlendi.`);
                 } catch (error) {
                     console.error('Otomatik aktivite dağıtımı hatası:', error);
                     showAlert('Otomatik aktivite dağıtımı kaydedilemedi. Firebase bağlantısını ve yetkileri kontrol edin.');
@@ -6517,6 +6643,13 @@
                 const date = getSelectedRosterDate();
                 const person = personeller.find(item => item.name === personName);
                 if (!person) return;
+                const activity = activities.find(item => String(item.id) === String(actId));
+                const missingQualifications = getMissingActivityQualifications(person, activity);
+                if (missingQualifications.length) {
+                    showAlert(`${person.name} bu aktiviteye atanamaz: ${getQualificationLabels(missingQualifications).join(', ')} yetkinliği eksik.`);
+                    selectElement.value = '';
+                    return;
+                }
                 if (!assignments[actId]) assignments[actId] = [];
                 if (assignments[actId].includes(personName)) {
                     selectElement.value = '';

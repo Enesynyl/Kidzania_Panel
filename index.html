@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -3085,9 +3086,9 @@
             if (!note) return;
 
             if (currentMolaPeriod === 'yaz') {
-                note.innerText = "* Yaz dönemi: 1. mola 10:00-14:00, 2. mola 14:00-18:00. Her mola 30 dk'dır.";
+                note.innerText = "* Yaz dönemi: 1. mola 11:00-14:00, 2. mola 14:00-18:00. Her mola 30 dk'dır.";
             } else if (currentOkulType === 'hafta-sonu') {
-                note.innerText = "* Okul dönemi/hafta sonu: 1. mola 10:00-15:00, 2. mola 15:00-19:00. Her mola 30 dk'dır.";
+                note.innerText = "* Okul dönemi/hafta sonu: 1. mola 12:00-15:00, 2. mola 15:00-19:00. Her mola 30 dk'dır.";
             } else {
                 note.innerText = "* Okul dönemi/hafta içi: 1. mola 10:00-13:00, 2. mola 13:00-15:30. Her mola 30 dk'dır.";
             }
@@ -5458,25 +5459,33 @@
 
                 // Her dönemin iki mola penceresi farklıdır. Pencere sonu asla geçilmez;
                 // kadro yoğunsa gerekli kapasite aynı anda mola yapan kişi sayısı artırılarak sağlanır.
+                let firstBreakStart;
                 let firstBreakEnd;
+                let secondBreakStart;
                 let secondBreakEnd;
 
                 if (currentMolaPeriod === 'yaz') {
-                    // Yaz dönemi: 1. molalar en geç 14:00, 2. molalar en geç 18:00 biter.
+                    // Yaz dönemi: 1. mola 11:00-14:00, 2. mola 14:00-18:00.
+                    firstBreakStart = 11 * 60;
                     firstBreakEnd = 14 * 60;
+                    secondBreakStart = 14 * 60;
                     secondBreakEnd = 18 * 60;
                 } else if (currentOkulType === 'hafta-sonu') {
-                    // Okul dönemi/hafta sonu: 1. molalar en geç 15:00, 2. molalar en geç 19:00 biter.
+                    // Okul dönemi/hafta sonu: 1. mola 12:00-15:00, 2. mola 15:00-19:00.
+                    firstBreakStart = 12 * 60;
                     firstBreakEnd = 15 * 60;
+                    secondBreakStart = 15 * 60;
                     secondBreakEnd = 19 * 60;
                 } else {
                     // Okul dönemi/hafta içi: 1. molalar en geç 13:00, 2. molalar en geç 15:30 biter.
+                    firstBreakStart = 10 * 60;
                     firstBreakEnd = 13 * 60;
+                    secondBreakStart = 13 * 60;
                     secondBreakEnd = 15 * 60 + 30;
                 }
 
-                scheduleGroup(orderedStaff, 10 * 60, firstBreakEnd);
-                scheduleGroup(orderedStaff, firstBreakEnd, secondBreakEnd);
+                scheduleGroup(orderedStaff, firstBreakStart, firstBreakEnd);
+                scheduleGroup(orderedStaff, secondBreakStart, secondBreakEnd);
                 // Full vardiyadaki personelin üçüncü molası ikinci mola penceresinden sonra devam eder.
                 scheduleGroup(fullStaff, secondBreakEnd);
 

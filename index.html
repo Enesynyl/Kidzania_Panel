@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -4559,9 +4558,11 @@
         // Kaydedilen vardiya raporunu indirmeden once ekranda goruntuler.
         function renderShiftReportPreview(report) {
             const reportData = Array.isArray(report.data) ? report.data : [];
+            const isSignatureReport = report.category === 'signature' || String(report.type || '').includes('İmza Çizelgesi');
             const activeStaff = reportData.filter(item =>
                 item && (item.shift === 'Sabahçı' || item.shift === 'Akşamcı' || item.shift === 'Full')
             );
+            const absentStaff = reportData.filter(item => item && item.section === 'absent');
 
             const escapeHtml = value => String(value ?? '-').replace(/[&<>'"]/g, character => ({
                 '&': '&amp;',
@@ -4571,10 +4572,36 @@
                 '"': '&quot;'
             })[character]);
 
-            if (activeStaff.length === 0) {
+            if (activeStaff.length === 0 && !isSignatureReport) {
                 return `
                     <div class="col-span-full rounded-lg border border-amber-200 bg-amber-50 p-4 text-center text-sm text-amber-800">
                         Bu vardiya raporunda görüntülenecek aktif personel bulunmuyor.
+                    </div>
+                `;
+            }
+
+            if (isSignatureReport) {
+                const headers = ['Çalışanlar', 'Giriş', '1. Mola', 'Mola Dönüş', '2. Mola', 'Mola Dönüş', '3. Mola', 'Mola Dönüş', 'Çıkış', 'İmza'];
+                return `
+                    <div class="col-span-full overflow-hidden rounded-xl border border-blue-100 bg-white">
+                        <div class="flex items-center justify-between gap-3 border-b border-blue-100 bg-blue-50 px-4 py-3">
+                            <div class="font-bold text-blue-900"><i class="fa-solid fa-file-signature mr-2"></i>İmza Çizelgesi Önizlemesi</div>
+                            <span class="rounded-full bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white">${activeStaff.length} çalışan</span>
+                        </div>
+                        <div class="max-h-[52vh] overflow-auto">
+                            <table class="w-full min-w-[1050px] text-left text-[11px] border-collapse">
+                                <thead class="sticky top-0 bg-blue-600 text-white">
+                                    <tr>${headers.map(header => `<th class="border border-blue-500 px-2 py-2 font-bold">${header}</th>`).join('')}</tr>
+                                </thead>
+                                <tbody>
+                                    ${activeStaff.map(item => `<tr><td class="border px-2 py-2.5 font-bold text-gray-800">${escapeHtml(item.name)}</td>${headers.slice(1).map(() => '<td class="border px-2 py-2.5">&nbsp;</td>').join('')}</tr>`).join('')}
+                                    ${absentStaff.length ? `
+                                        <tr><td colspan="10" class="border bg-gray-200 px-3 py-2 font-bold text-gray-800">O GÜN VARDİYASI OLMAYANLAR</td></tr>
+                                        ${absentStaff.map(item => `<tr><td class="border px-2 py-2.5 font-bold text-gray-800">${escapeHtml(item.name)}</td><td colspan="9" class="border"></td></tr>`).join('')}
+                                    ` : ''}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 `;
             }
@@ -4688,6 +4715,8 @@
                 const workbook = XLSX.utils.book_new();
                 const headers = ["Personel Adı", "Giriş", "1. Mola", "Mola Dönüş", "2. Mola", "Mola Dönüş", "3. Mola", "Mola Dönüş", "Çıkış", "İmza"];
                 const activeStaff = reportData.data.filter(item => item.shift === 'Sabahçı' || item.shift === 'Akşamcı' || item.shift === 'Full');
+                const isSignatureReport = reportData.category === 'signature' || String(reportData.type || '').includes('İmza Çizelgesi');
+                const absentStaff = reportData.data.filter(item => item && item.section === 'absent');
 
                 const rows = activeStaff.map(item => {
                     const foundP = personeller.find(p => p.name === item.name);
@@ -4711,10 +4740,23 @@
                 const formattedDate = reportData.reportDate || reportData.date;
                 const excelTitle = `KidZania İstanbul ${regionName} Vardiya Takip Çizelgesi (${formattedDate})`.replace(/\s+/g, ' ').replace("-", "").trim();
 
-                const worksheetData = [[excelTitle], [], headers, ...rows];
+                const signatureRows = activeStaff.map(item => [item.name, "", "", "", "", "", "", "", "", ""]);
+                if (absentStaff.length) {
+                    signatureRows.push([], ["O GÜN VARDİYASI OLMAYANLAR"]);
+                    absentStaff.forEach(item => signatureRows.push([item.name]));
+                }
+                const exportHeaders = isSignatureReport ? ["Çalışanlar", ...headers.slice(1)] : headers;
+                const worksheetData = [[isSignatureReport ? (reportData.title || `KidZania İstanbul İmza Çizelgesi (${formattedDate})`) : excelTitle], [], exportHeaders, ...(isSignatureReport ? signatureRows : rows)];
                 const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
-                XLSX.utils.book_append_sheet(workbook, worksheet, "Vardiya Listesi");
-                XLSX.writeFile(workbook, `KidZania_Vardiya_${formattedDate}.xlsx`);
+                worksheet['!cols'] = [{ wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 18 }];
+                worksheet['!merges'] = worksheet['!merges'] || [];
+                worksheet['!merges'].push({ s: { r: 0, c: 0 }, e: { r: 0, c: 9 } });
+                if (isSignatureReport && absentStaff.length) {
+                    const absenceHeadingRow = 3 + activeStaff.length + 1;
+                    worksheet['!merges'].push({ s: { r: absenceHeadingRow, c: 0 }, e: { r: absenceHeadingRow, c: 9 } });
+                }
+                XLSX.utils.book_append_sheet(workbook, worksheet, isSignatureReport ? "İmza Çizelgesi" : "Vardiya Listesi");
+                XLSX.writeFile(workbook, isSignatureReport ? `KidZania_Imza_Cizelgesi_${formattedDate}.xlsx` : `KidZania_Vardiya_${formattedDate}.xlsx`);
                 showAlert("Excel başarıyla oluşturuldu.");
             } catch (error) {
                 console.error("Excel Hatası:", error);
@@ -5749,10 +5791,43 @@
                         data: reportData
                     };
 
+                    // Dağıtım raporuyla birlikte aynı gün için yalnızca isimlerin
+                    // bulunduğu imza çizelgesini Vardiya Raporları bölümüne kaydet.
+                    let shiftsForDate = {};
+                    const shiftsReference = window.colDocs.doc(window.db, 'dailyShifts', selectedDate);
+                    const shiftsDocument = await window.colDocs.getDoc(shiftsReference);
+                    if (shiftsDocument.exists()) shiftsForDate = shiftsDocument.data().shifts || {};
+                    const activeShiftNames = ['Sabahçı', 'Akşamcı', 'Full'];
+                    const signatureData = personeller.map(person => {
+                        const shift = shiftsForDate[person.id] || shiftsForDate[String(person.id)] || person.shift || 'Seçilmedi';
+                        return {
+                            name: person.name,
+                            shift,
+                            section: activeShiftNames.includes(shift) ? 'active' : 'absent'
+                        };
+                    }).filter(item => item.name && (item.section === 'active' || (item.shift && item.shift !== 'Seçilmedi')));
+                    const signatureReportId = reportId + 1;
+                    const signatureReport = {
+                        id: signatureReportId,
+                        category: 'signature',
+                        type: 'İmza Çizelgesi Vardiya Raporu',
+                        date: selectedDate,
+                        reportDate,
+                        createdAt,
+                        region,
+                        title: `KidZania İstanbul ${region} İmza Çizelgesi (${reportDate})`.replace(/\s+/g, ' '),
+                        data: signatureData
+                    };
+
                     const reportReference = window.colDocs.doc(window.db, 'savedReports', String(reportId));
                     await window.colDocs.setDoc(reportReference, report);
-                    const verification = await window.colDocs.getDoc(reportReference);
-                    if (!verification.exists()) throw new Error('Rapor Firebase üzerinde doğrulanamadı.');
+                    const signatureReference = window.colDocs.doc(window.db, 'savedReports', String(signatureReportId));
+                    await window.colDocs.setDoc(signatureReference, signatureReport);
+                    const [verification, signatureVerification] = await Promise.all([
+                        window.colDocs.getDoc(reportReference),
+                        window.colDocs.getDoc(signatureReference)
+                    ]);
+                    if (!verification.exists() || !signatureVerification.exists()) throw new Error('Raporlar Firebase üzerinde doğrulanamadı.');
 
                     // Listeyi Firebase'den yeniden yüklemek, sayfa/sekme değişse de
                     // raporun anında görünmesini garanti eder.
@@ -5763,7 +5838,7 @@
                     assignments = reportAssignments;
                     renderDashboard();
                     renderReports();
-                    showAlert(`${reportDate} tarihli dağıtım raporu kaydedildi ve raporlara eklendi.`);
+                    showAlert(`${reportDate} tarihli dağıtım raporu ve imza çizelgesi kaydedildi.`);
                 } catch (error) {
                     console.error('Dağıtım raporu kayıt hatası:', error);
                     showAlert('Dağıtım raporu kaydedilemedi. Lütfen internet bağlantısını ve Firebase yetkilerini kontrol edin.');

@@ -50,7 +50,7 @@ export default function PassportPrint({ data, autoPrint = false }: Props) {
           {data.photoUrl && <img className="passport-photo" src={data.photoUrl} alt="Pasaport fotoğrafı" />}
           {fields.map((field) => (
             <div className={`passport-field passport-field-${field.key}`} key={field.key}
-              style={{ left: `${field.x}mm`, top: `${field.y}mm` } as CSSProperties}>
+              style={{ left: `${field.x + 3}mm`, top: `${field.y - 3}mm` } as CSSProperties}>
               <span className="passport-value">{text(field.value)}</span>
             </div>
           ))}

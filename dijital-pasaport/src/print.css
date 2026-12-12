@@ -1,0 +1,20 @@
+@page { size: A6 landscape; margin: 0; }
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; }
+.passport-print-root { color: #171717; font-family: Arial, Helvetica, sans-serif; }
+.print-toolbar { display:flex; align-items:center; gap:16px; padding:16px; }
+.print-toolbar button { border:0; border-radius:8px; padding:10px 16px; background:#7b263f; color:white; font-weight:700; }
+.print-toolbar span { color:#666; font-size:12px; }
+.passport-sheet { width:148mm; height:105mm; margin:16px auto; position:relative; background:white; overflow:hidden; }
+.passport-area { position:absolute; width:130mm; height:90mm; left:9mm; top:7.5mm; }
+.passport-photo { position:absolute; left:9mm; top:20mm; width:30mm; height:40mm; object-fit:cover; object-position:center; }
+.passport-field { position:absolute; width:35mm; min-height:5mm; overflow:hidden; }
+.passport-value { display:block; font-size:2.8mm; line-height:1.15; font-weight:500; white-space:nowrap; }
+.passport-number { position:absolute; top:10mm; left:91mm; width:34mm; font-size:2.8mm; line-height:1.15; font-weight:600; white-space:nowrap; }
+@media screen { .passport-sheet { box-shadow:0 2px 18px #0002; } }
+@media print {
+  html, body, #root { width:148mm; height:105mm; margin:0 !important; padding:0 !important; }
+  .print-toolbar { display:none !important; }
+  .passport-sheet { width:148mm; height:105mm; margin:0; box-shadow:none; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}

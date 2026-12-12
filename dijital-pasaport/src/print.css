@@ -10,7 +10,7 @@ html, body, #root { margin: 0; min-height: 100%; }
 .passport-photo { position:absolute; left:9mm; top:20mm; width:30mm; height:40mm; object-fit:cover; object-position:center; }
 .passport-field { position:absolute; width:35mm; min-height:5mm; overflow:hidden; }
 .passport-value { display:block; font-size:2.8mm; line-height:1.15; font-weight:500; white-space:nowrap; }
-.passport-number { position:absolute; top:10mm; left:91mm; width:34mm; font-size:2.8mm; line-height:1.15; font-weight:600; white-space:nowrap; }
+.passport-number { position:absolute; top:7mm; left:94mm; width:34mm; font-size:2.8mm; line-height:1.15; font-weight:600; white-space:nowrap; }
 @media screen { .passport-sheet { box-shadow:0 2px 18px #0002; } }
 @media print {
   html, body, #root { width:148mm; height:105mm; margin:0 !important; padding:0 !important; }

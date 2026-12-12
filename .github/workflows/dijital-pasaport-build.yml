@@ -1,0 +1,27 @@
+name: KidZania Digital Passport build
+
+on:
+  push:
+    paths:
+      - "dijital-pasaport/**"
+      - ".github/workflows/dijital-pasaport-build.yml"
+  pull_request:
+    paths:
+      - "dijital-pasaport/**"
+      - ".github/workflows/dijital-pasaport-build.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dijital-pasaport
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: dijital-pasaport/package-lock.json
+      - run: npm install
+      - run: npm run build

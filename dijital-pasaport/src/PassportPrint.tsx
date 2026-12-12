@@ -31,12 +31,12 @@ export default function PassportPrint({ data, autoPrint = false }: Props) {
   const fields = [
     { key: "surname", label: "SOYADI", value: data.surname, x: 53, y: 31 },
     { key: "name", label: "ADI", value: data.name, x: 53, y: 43 },
-    { key: "nationality", label: "UYRUĞU", value: data.nationality, x: 53, y: 55 },
+    { key: "nationality", label: "UYRUĞU", value: text(data.nationality) || text(data.birthCountry), x: 53, y: 55 },
     { key: "birthDate", label: "DOĞUM TARİHİ", value: data.birthDate, x: 53, y: 67 },
     { key: "issueDate", label: "VERİLİŞ TARİHİ", value: data.issueDate, x: 53, y: 79 },
     { key: "expiryDate", label: "GEÇERLİLİK TARİHİ", value: data.expiryDate, x: 91, y: 67 },
     { key: "passportType", label: "PASAPORT TÜRÜ", value: data.passportType, x: 91, y: 43 },
-    { key: "issuedCity", label: "VERİLDİĞİ ŞEHİR", value: text(data.issuedCity) || "İSTANBUL", x: 91, y: 55 },
+    { key: "issuedCity", label: "VERİLDİĞİ ŞEHİR", value: "İSTANBUL", x: 91, y: 55 },
   ];
 
   return (
